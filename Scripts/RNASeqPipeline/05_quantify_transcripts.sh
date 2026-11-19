@@ -16,7 +16,7 @@
 ## do not store any sensitive data use config file to specify filepaths etc.
 
 ## this script needs to be submitted from the main repository folder
-## Usage: sbatch Scripts/RNASeq/05_quantify_transcripts.sh
+## Usage: sbatch Scripts/RNASeqPipeline/05_quantify_transcripts.sh
 
 set -euo pipefail
 

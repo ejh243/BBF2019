@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 
 ## Script to run Differential Gene Expression (DGE) analysis 
-## And explore expressed genes in the transcriptome, matching short reads data, etc. 
+## And explore expression patterns of genes in the transcriptome
 
 ## LOAD REQUIRED LIBRARIES 
 if (!requireNamespace("DESeq2", quietly = TRUE)) {
@@ -9,9 +9,32 @@ if (!requireNamespace("DESeq2", quietly = TRUE)) {
 }
 library(DESeq2)
 library(ggplot2)
+library(readr)
+library(dplyr)
 
 
-## Need to source Config File and load Conda environment here since there is no wrapper bash script, right? 
+## PARSE COMMAND LINE ARGUMENTS 
+args <- commandArgs(trailingOnly = TRUE)
+
+if (length(args) != 3) {
+    stop(
+        paste(
+            "Usage:",
+            "Rscript DGE_analysis.R",
+            "<count_matrix>",
+            "<metadata>",
+            "<output_dir>"
+        )
+    )
+}
+
+count_file   <- args[1]
+metadata_file <- args[2]
+outdir       <- args[3]
+
+cat("Count matrix:", count_file, "\n")
+cat("Metadata:", metadata_file, "\n")
+cat("Output directory:", outdir, "\n\n")
 
 
 ## LOAD AND PARSE INPUT DATA 
@@ -19,7 +42,7 @@ library(ggplot2)
 cat("Reading in gene count matrix...\n")
 
 counts <- read.table(
-  "/lfs1i3/projects/e6e/RNASeq/Exeter_matched/03_gene_quantification/gene_counts_transcriptome.txt",
+  count_file,
   header=TRUE,
   row.names=1,
   comment.char="#"
@@ -43,7 +66,7 @@ cat("Number of RNA-Seq samples:", ncol(counts), "\n")
 cat("Reading in metadata...\n")
 
 metadata <- read.table(
-  "/lfs1i3/projects/e6e/RNASeq/Exeter_matched/metadata/exp_design.tsv",
+  metadata_file,
   header=TRUE,
   row.names=1
 )
@@ -68,7 +91,7 @@ dds <- DESeqDataSetFromMatrix(
 )
 
 # Filter low counts 
-# minimim 10 read counts in at least 3 samples # try with 4 etc and see how the hist changes
+# minimim 10 read counts in at least 3 samples 
 cat("Applying set pre-filters:", "\n")
 cat("   minimim 10 read counts in at least 3 samples", "\n")
 
@@ -82,30 +105,48 @@ res <- results(dds, name="condition_SCZ_vs_Control")
 
 
 # Save output file
-outdir <- ""
+dge_table <- as.data.frame(res)
+dge_table$associated_gene <- rownames(dge_table)
 
-write.csv(as.data.frame(res), file.path(outdir, "DGE_results.csv"), row.names = TRUE)
-cat("DGE analysis complete.\n")
+write.csv(dge_table, file.path(outdir, "DGE_results_raw.csv"), row.names = FALSE)
+cat("DGE analysis complete.\n\n")
+
+# Save normalised counts 
+norm_counts <- counts(dds, normalized = TRUE)
+write.csv(norm_counts, file.path(outdir, "normalised_counts.csv"))
 
 
+## PRESENT SUMMARY RESULTS
 # Count number of features that passed prefilters: 
 passed <- round((nrow(dds)/nrow(counts)*100), 2)
 cat("Number of gene features that passed prefilters:",nrow(dds), "(",passed,"% )", "\n")
 
 # Get summaries 
-summary(res)
-summary(res$padj)
+cat("Summary of expressed genes\n")
+print(summary(res))
+
+cat("\nSummary of adjusted p-values (DE genes) \n")
+print(summary(res$padj))
+
 
 # Check no of genes in padj value below 0.05 and 0.01 
-sum(res$padj < 0.05, na.rm=TRUE)
-sum(res$padj < 0.01, na.rm=TRUE)
+cat("\nGenes with padj < 0.05:\n", sum(res$padj < 0.05, na.rm=TRUE), "\n")
+cat("\nGenes with padj < 0.01:\n", sum(res$padj < 0.01, na.rm=TRUE), "\n\n")
 
-res_sig <- res[which(res$padj < 0.1), ]
+
+# Write out significant genes 
+res_sig <- res[which(res$padj < 0.05), ]
 res_sig[order(res_sig$padj), ]
+res_sig_df <- as.data.frame(res_sig)
+res_sig_df$associated_gene <- rownames(res_sig_df)
 
+write.csv(res_sig_df, file.path(outdir, "DGE_significant_padj0.05.csv"), row.names = FALSE)
+cat("\nWriting out DGE results...","\n")
 
 
 ## GENERATE EXPLORATORY PLOTS ## 
+cat("Generating exploratory plots...","\n")
+
 # PCA 
 vsd <- vst(dds, blind=FALSE)
 pcaData <- plotPCA(vsd, intgroup="condition", returnData=TRUE)
@@ -123,9 +164,7 @@ ggsave(filename = file.path(outdir, "PCA_plot.png"), plot = pca_plot, width = 6,
 
 
 # MA plot 
-res_df <- as.data.frame(res)
-
-ma_plot <- ggplot(res_df, aes(baseMean, log2FoldChange)) +
+ma_plot <- ggplot(dge_table, aes(baseMean, log2FoldChange)) +
   geom_point(alpha=0.3) +
   scale_x_log10() +
   geom_hline(yintercept=0, color="red") +
@@ -136,9 +175,9 @@ ggsave(filename = file.path(outdir, "MA_plot.png"), plot = ma_plot, width = 6,he
 
 
 # Volcano plot 
-res_df$padj[is.na(res_df$padj)] <- 1
+dge_table$padj[is.na(dge_table$padj)] <- 1
 
-volcano_plot <- ggplot(res_df,
+volcano_plot <- ggplot(dge_table,
   aes(x=log2FoldChange, y=-log10(padj))) +
   geom_point(alpha=0.4) +
   labs(title="Volcano Plot", x="Log2 Fold Change", y="-log10(adj p-value)") +
@@ -148,9 +187,9 @@ ggsave(filename = file.path(outdir, "Volcano_plot.png"), plot = volcano_plot, wi
 
 
 # Significant genes 
-res_df$significant <- res_df$padj < 0.05
+dge_table$significant <- dge_table$padj < 0.05
 
-sig_genes <- ggplot(res_df, 
+sig_genes <- ggplot(dge_table, 
   aes(log2FoldChange, -log10(padj), color=significant)) +
   geom_point(alpha=0.5) +
   scale_color_manual(values=c("grey", "red")) +
@@ -160,4 +199,4 @@ ggsave(filename = file.path(outdir, "Volcano_plot_sig_genes.png"), plot = sig_ge
 
 
 # End of script
-cat("Exploratory plots generated.\n")
+cat("Plots generated.\n")

@@ -9,7 +9,7 @@
 #SBATCH --output=/lfs1i3/projects/e6e/LogFiles/PreprocessShortReads-%A_%a.out 
 #SBATCH --error=/lfs1i3/projects/e6e/LogFiles/PreprocessShortReads-%A_%a.err 
 #SBATCH --job-name=PreprocessShortReads
-#SBATCH --array=0-47%3 ## runs multiple jobs with 3 at any one time 
+## Array range specified at submission timeme 
 
 ## bash script to automate preprocessing of paired short read data 
 ## Parallelisation: Uses a SLURM job array (one SMRT cell per task)
@@ -18,7 +18,7 @@
 ## do not store any sensitive data use config file to specify filepaths etc. 
 
 ## this script needs to be submitted from the main repository folder
-## Usage: sbatch Scripts/RNASeq/01_preprocess_ShortReads.sh
+## Usage: sbatch Scripts/RNASeqPipeline/01_preprocess_ShortReads.sh
 
 set -euo pipefail
 
@@ -26,6 +26,8 @@ echo "Starting RNA-Seq preprocessing job"
 echo "Job ID: ${SLURM_JOB_ID}"
 echo "Array Task ID: ${SLURM_ARRAY_TASK_ID}"
 echo ""
+
+ARRAY_OFFSET=${ARRAY_OFFSET:-0}
 
 ## Load required software and configurations 
 source ./Config/config_v2.txt
@@ -55,7 +57,7 @@ mkdir -p "$PROCESSEDDIR" "$TRIMDIR" "$FASTQC_RAW" "$FASTQC_TRIMMED"
 ## Locate all input FASTQ files 
 echo "Searching FASTQ files in: ${SHORTREADS}"
 
-mapfile -t ALL_FASTQS < <(find "${SHORTREADS}" -maxdepth 1 -name "*.fastq.gz" | sort)
+mapfile -t ALL_FASTQS < <(find "${SHORTREADS}" -maxdepth 1 -type f -name "*.fastq.gz" | sort)
 
 echo "Total FASTQ files found: ${#ALL_FASTQS[@]}"
 echo
@@ -84,7 +86,11 @@ fi
 
 
 ## Get sample specific files
-f1="${FQFILES[$SLURM_ARRAY_TASK_ID]}" 
+TASK_INDEX=$((SLURM_ARRAY_TASK_ID + ARRAY_OFFSET))
+
+f1="${FQFILES[$TASK_INDEX]}"
+
+# f1="${FQFILES[$SLURM_ARRAY_TASK_ID]}" 
 f2=$(echo "$f1" | sed -E 's/R1/R2/; s/r1/r2/')  # R1 -> R2 substitution (case insensitive)
 sampleName=$(basename "$f1" | sed -E 's/[._-]?[Rr]1.*\.fastq\.gz//') # Strip everything from R1 onward
 

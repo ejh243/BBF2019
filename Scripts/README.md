@@ -73,7 +73,7 @@ Project/
 │   ├── CCS/
 │   ├── Lima/
 │   ├── Refine/
-│   └── QC
+│   └── QC/
 ├── 02_IsoSeqMerged/
 │   ├── PreparedFLNC/
 │   ├── Clustered/
@@ -86,7 +86,7 @@ Project/
 │       └── Final_isoform_classification/
 ```
 
-## 2. RNA-Seq pipeline 
+## 2a. RNA-Seq pipeline 
 This standard RNA-Seq pipeline generates two main types of expression quantification data: <br>
 **Gene-level quantification:** Raw read counts generated using STAR-aligned BAM files and featureCounts. <br>
 **Transcript-level quantification:** Transcript abundance estimates generated using Salmon, including estimated counts and TPM values. <br> <br>
@@ -130,11 +130,19 @@ Project/
 │   └── alignment_against_transcriptome/
 ├── 03_gene_quantification/
 │   ├── gene_counts/
-│   └── analysis/
+│   └── DGE_analysis/
 ├── 04_transcript_quantification/
 │   ├── salmonResults/
-│   └── analysis/
+│   ├── DTE_analysis/
+│   └── DTU_analysis/
 ```
+
+## 2b. RNA-Seq Analysis 
+This provides complementary analyses scripts following gene and transcript level quantification. <br> At present: 
+- `01_differential_gene_expression.sh`: This runs gene-level DESeq2 based on STAR + Featurecounts results and generates some plots as well 
+- `02_differential_transcript_expression.sh`: This runs transcript-level DESeq2 following Salmon quantification. 
+Soon to come will be differential transcript usage analysis... 
+
 
 ## Quick start
 1. Clone this repository.

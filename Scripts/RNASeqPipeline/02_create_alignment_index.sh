@@ -16,7 +16,7 @@
 ## STAR Index requires ${REFGENOME} and annotation ${GTF} to be located in ${RESOURCESDIR}
 ## Salmon Index requires ${TRANSCRIPTSFA} to be located in ${RESOURCESDIR}
 
-# Usage: sbatch Scripts/RNASeq/02_create_alignment_index.sh
+# Usage: sbatch Scripts/RNASeqPipeline/02_create_alignment_index.sh
 
 set -euo pipefail
 
