@@ -68,16 +68,16 @@ The **IsoSeq Analysis workflow** contains scripts for automating characterising 
 
 ### [B] Details for running the IsoSeq Analysis workflow 
 **1. Characterising the transcriptome** <br>
-    Generates a comprehensive transcript annotation table from the final filtered transcriptome. Acts as a wrapper script that runs custom Python scripts `createGencodeLookup.py` and `transcriptomeAnnotation.py`to:
-    - create a gene lookup table from the reference GENCODE annotation
-    - assign RNA classes to transcripts based on associated reference genes (eg. protein-coding, lncRNA, small RNA, pseudogenes, etc)
-    - classify transcripts as known or novel
-    - characterise novel intergenic, antisense, and fusion transcripts
+    Generates a comprehensive transcript annotation table from the final filtered transcriptome. Acts as a wrapper script that runs custom Python scripts `createGencodeLookup.py` and `transcriptomeAnnotation.py`to: <br>
+    - create a gene lookup table from the reference GENCODE annotation <br>
+    - assign RNA classes to transcripts based on associated reference genes (eg. protein-coding, lncRNA, small RNA, pseudogenes, etc) <br>
+    - classify transcripts as known or novel <br>
+    - characterise novel intergenic, antisense, and fusion transcripts <br>
     Usage: `sbatch Scripts/IsoSeqAnalysis/01_characterise_transcriptome.sh` <br> 
 
 **2. Generate transcriptome annotation files** <br>
-    Generates final transcriptome reference files from the characterised transcriptome. Acts as a wrapper script that runs custom Python script `reannotateFinalGTF.py` to:
-    - generate an updated transcriptome GFF file containing transcript type, RNA class, structural category and annotation status attributes
+    Generates final transcriptome reference files from the characterised transcriptome. Acts as a wrapper script that runs custom Python script `reannotateFinalGTF.py` to: <br>
+    - generate an updated transcriptome GFF file containing transcript type, RNA class, structural category and annotation status attributes <br>
     - create a final transcriptome FASTA file containing only retained transcript isoforms
 
 
@@ -108,8 +108,8 @@ Project/
 
 ## 2a. RNA-Seq Analysis Pipeline 
 This standard **RNA-Seq pipeline** generates two main types of expression quantification data: <br>
-- **Gene-level quantification:** Raw read counts generated using STAR-aligned BAM files and featureCounts. <br>
-- **Transcript-level quantification:** Transcript abundance estimates generated using Salmon, including estimated counts and TPM values. <br> <br>
+- Gene-level quantification: Raw read counts generated using STAR-aligned BAM files and featureCounts. <br>
+- Transcript-level quantification: Transcript abundance estimates generated using Salmon, including estimated counts and TPM values. <br> 
 
 The **RNA Seq Analysis workflow** provides complementary analyses scripts following gene and transcript level quantification including differential gene expression (DGE) analysis, differential transcript expression and usage (DTE/DTU) analysis, and functional enrichment analysis.
 
@@ -165,9 +165,6 @@ Project/
 │   ├── DTE_analysis/
 │   └── DTU_analysis/
 ```
-
-
-
 
 ## Quick start
 1. Clone this repository.
