@@ -24,9 +24,11 @@ Required software is installed using the scripts in `Scripts/Utilities/`
 Running the `createCondaEnv.sh` script creates two custom Conda environments: isoseq_tools and rnaseq_tools. The script also contains instructions to install Sqanti on a separate conda environment. <br> The required environment is activated automatically within the pipeline scripts, so manual activation is generally not required. 
 <br> The Conda environment (.yml) files are also located within this directory. <br> <br>
 
-## 1. Iso-Seq pipeline 
-An automated PacBio Iso-Seq analysis pipeline for constructing and annotating a master transcriptome from multiple SMRT cells <br>
-### [A] Details for running the isoseq pipeline 
+## 1. Iso-Seq Analysis Pipeline 
+The **IsoSeq Pipeline workflow** contains scripts for automating preprocessing of PacBio SMRT sequencing data, collapsing into and classifying unique isoforms to build a bespoke transcriptome of the human cortex. <br>
+The **IsoSeq Analysis workflow** contains scripts for automating characterising of the filtered transcriptome, generating transcriptome annotation resources for downstream analyses. <br>
+
+### [A] Details for running the IsoSeq Pipeline 
 **1. Per-SMRT cell preprocessing** <br>
     Runs on each SMRT cell independently using SLURM array for batch processing. <br> This script: <br>
     - generates HiFi reads from raw subreads (css) <br> 
@@ -35,7 +37,7 @@ An automated PacBio Iso-Seq analysis pipeline for constructing and annotating a 
     Usage: `sbatch Scripts/IsoSeqPipeline/01_preprocess_IsoSeqSMRTcells.sh` <br> 
 
 **2. SMRT cell QC report compilation** <br>
-    Parses QC metrics from the CCS and Refine reports and compiles them into a single tab-separated summary. Acts as a wrapper script to run custom script `parse_SMRTcell_QC_metrics.py` <br>
+    Parses QC metrics from the CCS and Refine reports and compiles them into a single tab-separated summary. Acts as a wrapper script to run custom Python script `parse_SMRTcell_QC_metrics.py`
     Usage: `sbatch Scripts/IsoSeqPipeline/02_compile_SMRTcell_QCreports.sh` <br> 
 
 **3. Data preparation prior to merging across SMRT cells** <br>
@@ -63,7 +65,23 @@ An automated PacBio Iso-Seq analysis pipeline for constructing and annotating a 
     - Filters isoforms from artifacts using Pigeon's modernised filtering functionality <br>
     Usage: `sbatch Scripts/IsoSeqPipeline/05_annotate_master_transcriptome.sh`
 
-### [B] Example project layout
+
+### [B] Details for running the IsoSeq Analysis workflow 
+**1. Characterising the transcriptome** <br>
+    Generates a comprehensive transcript annotation table from the final filtered transcriptome. Acts as a wrapper script that runs custom Python scripts `createGencodeLookup.py` and `transcriptomeAnnotation.py`to:
+    - create a gene lookup table from the reference GENCODE annotation
+    - assign RNA classes to transcripts based on associated reference genes (eg. protein-coding, lncRNA, small RNA, pseudogenes, etc)
+    - classify transcripts as known or novel
+    - characterise novel intergenic, antisense, and fusion transcripts
+    Usage: `sbatch Scripts/IsoSeqAnalysis/01_characterise_transcriptome.sh` <br> 
+
+**2. Generate transcriptome annotation files** <br>
+    Generates final transcriptome reference files from the characterised transcriptome. Acts as a wrapper script that runs custom Python script `reannotateFinalGTF.py` to:
+    - generate an updated transcriptome GFF file containing transcript type, RNA class, structural category and annotation status attributes
+    - create a final transcriptome FASTA file containing only retained transcript isoforms
+
+
+### [C] Example project layout
 A typical project will generate an output directory structure similar to: 
 ```
 Project/ 
@@ -80,19 +98,22 @@ Project/
 │   └── Mapped/
 ├── 03_MasterTranscriptome/
 │   ├── Isoforms/
-│   └── Annotation/
+│   ├── Annotation/
 │       ├── SQANTI_classification/
 │       ├── Pigeon_classification/
 │       └── Final_isoform_classification/
+│   ├── Characterised/
+│   └── QC/
 ```
 
-## 2a. RNA-Seq pipeline 
-This standard RNA-Seq pipeline generates two main types of expression quantification data: <br>
-**Gene-level quantification:** Raw read counts generated using STAR-aligned BAM files and featureCounts. <br>
-**Transcript-level quantification:** Transcript abundance estimates generated using Salmon, including estimated counts and TPM values. <br> <br>
-These outputs can be used for downstream analyses, including differential gene expression analysis, transcript-level expression analysis, and functional enrichment analysis. <br>
+## 2a. RNA-Seq Analysis Pipeline 
+This standard **RNA-Seq pipeline** generates two main types of expression quantification data: <br>
+- **Gene-level quantification:** Raw read counts generated using STAR-aligned BAM files and featureCounts. <br>
+- **Transcript-level quantification:** Transcript abundance estimates generated using Salmon, including estimated counts and TPM values. <br> <br>
 
-### [A] Details for running the isoseq pipeline 
+The **RNA Seq Analysis workflow** provides complementary analyses scripts following gene and transcript level quantification including differential gene expression (DGE) analysis, differential transcript expression and usage (DTE/DTU) analysis, and functional enrichment analysis.
+
+### [A] Details for running the RNA-Seq pipeline 
 **1. Short Read preprocessing** <br>
     This script: 
     - performs initial quality assessment of raw paired-end FASTQ files (fastqc) <br> 
@@ -115,7 +136,15 @@ These outputs can be used for downstream analyses, including differential gene e
     Quantifies transcript abundance directly from the preprocessed paired-end FASTQ files (Salmon) <br> 
     Usage: `sbatch Scripts/RNASeqPipeline/05_quantify_transcripts.sh`
 
-### [B] Example project layout
+
+### [B] Details for running the RNA-Seq Analysis workflow
+At present: 
+- `01_differential_gene_expression.sh`: This runs gene-level DESeq2 based on STAR + Featurecounts results and generates some plots as well 
+- `02_differential_transcript_expression.sh`: This runs transcript-level DESeq2 following Salmon quantification. 
+Soon to come will be differential transcript usage analysis... 
+
+
+### [C] Example project layout
 A typical project will generate an output directory structure similar to: 
 ```
 Project/ 
@@ -137,11 +166,7 @@ Project/
 │   └── DTU_analysis/
 ```
 
-## 2b. RNA-Seq Analysis 
-This provides complementary analyses scripts following gene and transcript level quantification. <br> At present: 
-- `01_differential_gene_expression.sh`: This runs gene-level DESeq2 based on STAR + Featurecounts results and generates some plots as well 
-- `02_differential_transcript_expression.sh`: This runs transcript-level DESeq2 following Salmon quantification. 
-Soon to come will be differential transcript usage analysis... 
+
 
 
 ## Quick start

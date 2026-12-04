@@ -135,7 +135,7 @@ cat("\nTranscripts with padj < 0.01:\n", sum(res$padj < 0.01, na.rm=TRUE), "\n")
 res_sig <- res[which(res$padj < 0.05), ]
 res_sig[order(res_sig$padj), ]
 res_sig_df <- as.data.frame(res_sig)
-res_sig_df$associated_gene <- rownames(res_sig_df)
+res_sig_df$isoform <- rownames(res_sig_df)
 
 write.csv(res_sig_df, file.path(outdir, "DTE_significant_padj0.05.csv"), row.names = FALSE)
 cat("\nWriting out DTE results...","\n")

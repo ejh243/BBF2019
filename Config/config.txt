@@ -2,7 +2,7 @@
 export DATADIR="/lustre/projects/Research_Project-193495/RawData/PacBio"
 export PROCESSEDDIR="/lustre/projects/Research_Project-193495/01_IsoSeqProcessed"
 export MERGEDDIR="/lustre/projects/Research_Project-193495/02_IsoSeqMerged"
-export TRANSCRIPTOMEDIR="/lustre/home/vs455/MasterTranscriptome"
+export TRANSCRIPTOMEDIR="/lustre/projects/Research_Project-193495/03_MasterTranscriptome"
 
 export SHORTREADS="/lustre/projects/Research_Project-193495/"
 export RNASEQDIR="/lustre/projects/Research_Project-193495/RNASeq/EpiGABA"

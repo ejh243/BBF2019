@@ -10,7 +10,7 @@
 #SBATCH --output=/lfs1i3/projects/e6e/LogFiles/STAR-%A_%a.out 
 #SBATCH --error=/lfs1i3/projects/e6e/LogFiles/STAR-%A_%a.out 
 #SBATCH --job-name=STAR_Alignment
-#SBATCH --array=0-47%3 ## runs multiple jobs with 3 at any one time 
+#SBATCH --array=0-494%5 ## runs multiple jobs with 5 at any one time 
 
 ## bash script to automate preprocessing of paired short read data 
 ## Parallelisation: Uses a SLURM job array (one SMRT cell per task)
@@ -90,6 +90,7 @@ if [[ ! -f "${ALIGNEDRNA}/${sampleName}Log.final.out" ]]; then
         --readFilesIn "$star_f1" "$star_f2" \
         --readFilesCommand zcat \
         --outFileNamePrefix "${ALIGNEDRNA}/${sampleName}" \
+        --outTmpDir ${TMPDIR:-/tmp}/STAR_${sampleName} \
         --outSAMtype BAM SortedByCoordinate \
         --outSAMunmapped Within \
         --outSAMattributes Standard

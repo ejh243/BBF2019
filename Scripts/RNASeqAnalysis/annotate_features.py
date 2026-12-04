@@ -26,7 +26,9 @@ def annotate_gene_level(dge_df, ann_df):
 
     ann_gene = (
         ann_df[
-            ["associated_gene",
+            ["gene_id", 
+            "associated_gene",
+            "rna_type",
             "transcript_type",
             "annotation_status"]
         ].drop_duplicates()
@@ -35,7 +37,7 @@ def annotate_gene_level(dge_df, ann_df):
     annotated = dge_df.merge(
         ann_gene,
         how="left",
-        on="associated_gene")
+        on="associated_gene") # change to gene_id when using gencode
 
     return annotated
 
@@ -73,12 +75,12 @@ def main():
     args = parser.parse_args()
 
     # Read in the files 
-    print("Loading DGE results and annotation files...")
+    print("Loading DGE/DTE results and annotation files...")
 
     dge_df = pd.read_csv(args.dge)
     ann_df = pd.read_csv(args.annotation)
 
-    print(f"DGE rows: {len(dge_df):,}")
+    print(f"DGE/DTE rows: {len(dge_df):,}")
     print(f"Annotation rows: {len(ann_df):,}")
 
     # Call appropriate functions 

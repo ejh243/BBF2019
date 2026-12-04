@@ -1,15 +1,15 @@
 #!/bin/bash
 #SBATCH --export=ALL # export all environment variables to the batch job.
-#SBATCH --time=01:00:00 # Maximum wall time for the job.
+#SBATCH --time=00:15:00 # Maximum wall time for the job.
 #SBATCH --nodes=1 # specify number of nodes
 #SBATCH --ntasks=1 # specify number of tasks per node
 #SBATCH --cpus-per-task=4 
 #SBATCH --mem=64G 
 #SBATCH --mail-type=END # send email at job completion 
 #SBATCH --mail-user=v.suresh@exeter.ac.uk # email me at job completion
-#SBATCH --output=/lfs1i3/projects/e6e/LogFiles/DGE-%j.out 
-#SBATCH --error=/lfs1i3/projects/e6e/LogFiles/DGE-%j.err 
-#SBATCH --job-name=DGE
+#SBATCH --output=/lfs1i3/projects/e6e/LogFiles/DGE_txome_final-%j.out 
+#SBATCH --error=/lfs1i3/projects/e6e/LogFiles/DGE_txome_final-%j.err 
+#SBATCH --job-name=DGE_txome
 
 ## bash wrapper script to run Differential Gene Expression (DGE) analysis 
 ## following alignment (STAR) and quantification (FeatureCounts)
@@ -38,10 +38,11 @@ THREADS="${SLURM_CPUS_PER_TASK:-16}"
 DGE_script="${SCRIPTSDIR}/RNASeqAnalysis/DGE_analysis.R"
 annotation_script="${SCRIPTSDIR}/RNASeqAnalysis/annotate_features.py"
 
-count="${RNASEQDIR}/03_gene_quantification/gene_counts_transcriptome.txt"
+count="${RNASEQDIR}/03_gene_quantification/FeatureCounts_transcriptome/gene_counts_transcriptome.txt"
+
 metadata="${METADATA}"
 
-OUTDIR="${RNASEQDIR}/03_gene_quantification/DGE_analysis"
+OUTDIR="${RNASEQDIR}/03_gene_quantification/DGE_analysis_transcriptome"
 mkdir -p "$OUTDIR"
 
 

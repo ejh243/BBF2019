@@ -1,15 +1,15 @@
 #!/bin/bash
 #SBATCH --export=ALL # export all environment variables to the batch job.
-#SBATCH --time=01:00:00 # Maximum wall time for the job.
+#SBATCH --time=02:30:00 # Maximum wall time for the job.
 #SBATCH --nodes=1 # specify number of nodes
 #SBATCH --ntasks=1 # specify number of tasks per node
-#SBATCH --cpus-per-task=4 
-#SBATCH --mem=64G 
+#SBATCH --cpus-per-task=16  
+#SBATCH --mem=180G 
 #SBATCH --mail-type=END # send email at job completion 
 #SBATCH --mail-user=v.suresh@exeter.ac.uk # email me at job completion
-#SBATCH --output=/lfs1i3/projects/e6e/LogFiles/GeneQuant_FC-%j.out 
-#SBATCH --error=/lfs1i3/projects/e6e/LogFiles/GeneQuant_FC-%j.err 
-#SBATCH --job-name=GeneQuant_FC
+#SBATCH --output=/lfs1i3/projects/e6e/LogFiles/FC_BrainSeq-%j.out 
+#SBATCH --error=/lfs1i3/projects/e6e/LogFiles/FC_BrainSeq-%j.err 
+#SBATCH --job-name=FC_BrainSeq
 
 
 ## bash script to quantify gene features based on read count using FeatureCounts 
@@ -46,7 +46,7 @@ OUTPUT="${OUTDIR}/gene_counts_transcriptome.txt"
 
 
 ## Check input BAM files exist
-num_bams=$(ls "${ALIGNEDDIR}"/*.bam 2>/dev/null | wc -l)
+num_bams=$(ls "${ALIGNEDDIR}"/*.sortedByCoord.out.bam 2>/dev/null | wc -l)
 
 if [[ $num_bams -eq 0 ]]; then
     echo "ERROR: No BAM files found in ${ALIGNEDDIR}"
@@ -64,15 +64,18 @@ else
     echo "Running featureCounts..."
 
     # Using default settings for paired short reads
+    # Using "gene_name" for transcriptome instead of "gene_id"
     featureCounts \
       -T "$THREADS" \
+      --tmpDir "${TMPDIR:-/tmp}" \
       -p \
-      -s 2 \
-      -g gene_id \
+      --countReadPairs \
+      -s 0 \
+      -g gene_name \
       -t exon \
       -a "${GTF}" \
       -o "$OUTPUT" \
-      "${ALIGNEDDIR}"/*.bam 
+      "${ALIGNEDDIR}"/*.sortedByCoord.out.bam
       
     echo "featureCounts completed"
 fi
